@@ -154,7 +154,6 @@ def main():
         if not tate:  # 縦にはみ出たら
             vy *= -1
         screen.blit(bb_img, bb_rct)
-        screen.blit(bb_img, bb_rct)
         pg.display.update()
         tmr += 1
         clock.tick(50)
