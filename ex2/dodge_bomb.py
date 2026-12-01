@@ -145,8 +145,8 @@ def main():
         bb_img = bb_imgs[idx]
         bb_rct.width = bb_img.get_rect().width  # 大きさ更新
         bb_rct.height = bb_img.get_rect().height
-        avx = vx*bb_accs[idx]
-        avy = vy*bb_accs[idx]
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
         bb_rct.move_ip(avx, avy)
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横にはみ出たら
