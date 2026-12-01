@@ -85,6 +85,24 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     return kk_dict
 
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect,
+                     current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    爆弾からこうかとんへ向かう方向ベクトルを計算する
+    引数1 org：爆弾Rect
+    引数2 dst：こうかとんRect
+    引数3 current_xy：現在の速度ベクトル
+    戻り値：タプル（横方向速度，縦方向速度）
+    距離が300未満なら、慣性として現在の速度ベクトルをそのまま返す
+    """
+    diff_x = dst.centerx - org.centerx
+    diff_y = dst.centery - org.centery
+    norm = (diff_x**2 + diff_y**2) ** 0.5  # 差ベクトルのノルム
+    if norm < 300:  # 近すぎるときは慣性で動く
+        return current_xy
+    # ノルムが√50になるように正規化する
+    return diff_x / norm * 50**0.5, diff_y / norm * 50**0.5
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -121,7 +139,8 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  
         screen.blit(kk_img, kk_rct)
-        idx = min(tmr//5, 9)  # 500フレームごとに段階が上がる（最大9）
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
+        idx = min(tmr//500, 9)  # 500フレームごとに段階が上がる（最大9）
         bb_img = bb_imgs[idx]
         bb_rct.width = bb_img.get_rect().width  # 大きさ更新
         bb_rct.height = bb_img.get_rect().height
