@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -20,11 +21,31 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     画面内ならTrue，画面外ならFalse
     """
     yoko, tate = True, True
-    if obj_rct.left < 0 or WIDTH < obj_rct.right:  
+    if obj_rct.left < 0 or WIDTH < obj_rct.right: #よこ判定 
         yoko = False
-    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:  
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom: #縦判定
         tate = False
     return yoko, tate
+
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面を5秒間表示する
+    引数：画面Surface
+    戻り値：なし
+    """
+    black_img = pg.Surface((WIDTH, HEIGHT))  # 黒い画面用のSurface
+    black_img.set_alpha(200)  # 半透明にする
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    black_img.blit(txt, [WIDTH//2 - txt.get_width()//2, HEIGHT//2 - txt.get_height()//2])
+    cry_img = pg.image.load("fig/8.png")  # 泣いているこうかとん
+    black_img.blit(cry_img, [WIDTH//2 - 250, HEIGHT//2 - cry_img.get_height()//2])
+    black_img.blit(cry_img, [WIDTH//2 + 190, HEIGHT//2 - cry_img.get_height()//2])
+    screen.blit(black_img, [0, 0])
+    pg.display.update()
+    time.sleep(5)
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -33,13 +54,13 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    bb_img = pg.Surface((20, 20)) 
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  
-    bb_img.set_colorkey((0, 0, 0)) 
+    bb_img = pg.Surface((20, 20)) #爆発用の空
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10) #赤い円  
+    bb_img.set_colorkey((0, 0, 0)) #黒い部分を透過
     bb_rct = bb_img.get_rect()
     bb_rct.centerx = random.randint(0, WIDTH)
     bb_rct.centery = random.randint(0, HEIGHT)
-    vx, vy = +5, +5  
+    vx, vy = +5, +5  #爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -48,7 +69,8 @@ def main():
                 return
         screen.blit(bg_img, [0, 0]) 
         if kk_rct.colliderect(bb_rct):
-            return  
+            gameover(screen)  # ゲームオーバー画面を表示
+            return
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
